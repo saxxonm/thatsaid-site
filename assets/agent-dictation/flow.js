@@ -26,14 +26,14 @@
   fit();if(window.ResizeObserver)new ResizeObserver(fit).observe(root);else window.addEventListener('resize',fit);
   var last='';
   function render(t){
-   /* key HUD: chord held, then Return in the review panel, then Return again in Grok Bot (it arrives prefilled) */
-   var kv=Math.max(win(t,450,700,3300,3500),win(t,5750,5950,6500,6700),win(t,7050,7250,7900,8100));
-   var m=root.__m;A.keys.style.left=(m?(chordX(t)?640:290):(t>7000?420:640))+'px';A.keys.style.top=(m?535:640)+'px';A.gb.style.top=m?'64px':'';A.gb.style.left=m?'636px':'';
+   /* key HUD: chord held, then one Return in thatsaid's review panel (thatsaid sends to Grok Bot itself) */
+   var kv=Math.max(win(t,450,700,3300,3500),win(t,5750,5950,6500,6700));
+   var m=root.__m;A.keys.style.left=(m?(chordX(t)?640:290):640)+'px';A.keys.style.top=(m?535:640)+'px';A.gb.style.top=m?'64px':'';A.gb.style.left=m?'636px':'';
    set(A.keys,kv,'translateX(-50%) translateY('+((1-kv)*16).toFixed(1)+'px)');
    var chord=t<4000;
    A.k1.style.display=A.k2.style.display=A.plus.style.display=chord?'':'none';A.kr.style.display=chord?'none':'';
    var hold=t>700&&t<3300;A.k1.classList.toggle('adf-on',hold);A.k2.classList.toggle('adf-on',hold);
-   A.kr.classList.toggle('adf-on',(t>6000&&t<6250)||(t>7350&&t<7600));
+   A.kr.classList.toggle('adf-on',t>6000&&t<6250);
    /* cursor chip: 'Agent…' while held, 'Transcribing…' after release */
    var cv=win(t,800,1000,3750,3950);set(A.chip,cv,'scale('+(.92+.08*cv).toFixed(3)+')');
    var tx=t>=3300;A.icHold.style.display=tx?'none':'';A.icTx.style.display=tx?'':'none';
@@ -41,19 +41,19 @@
    for(var i=0;i<bars.length;i++){var lv=(t>900&&t<3300)?.3+.7*Math.abs(noise(t,i)):.55+.25*Math.sin(t*.004+i);bars[i].style.transform='scaleY('+Math.max(.25,Math.min(1,lv)).toFixed(3)+')'}
    set(A.cursor,t<4300||t>9300?1:Math.max(0,1-(t-4300)/200));
    /* review panel */
-   var pin=t>=3800?ease((t-3800)/380):0,pout=t>6250?ease((t-6250)/260):0,pv=pin*(1-pout);
+   var pin=t>=3800?ease((t-3800)/380):0,pout=t>6700?ease((t-6700)/260):0,pv=pin*(1-pout);
    set(A.panel,pv,'scale('+(1.15*(.96+.04*pin)*(1-.06*pout)).toFixed(4)+')');
    /* the edit: the transcript says '3'; it gets selected and typed over with 'three' */
    var w,sel=false;if(t<4650)w='3';else if(t<5000){w='3';sel=true}else{var n=Math.floor((t-5000)/70);w='three'.slice(0,Math.max(0,Math.min(5,n)))}
    if(w+sel!==last){A.t2.innerHTML=sel?'<span class="adf-sel">3</span>':w;last=w+sel}
    A.caret.style.opacity=(t>4650&&t<5000)?0:((Math.floor(t/530)%2)?.15:1);
    var pr=t>6000&&t<6250;A.send.style.transform=pr?'scale(.97)':'';A.send.style.filter=pr?'brightness(1.1)':'';
-   /* Grok Bot: composer prefilled with the text and the screenshot path; Return sends */
-   var gv=win(t,6250,6650,9050,9450);set(A.gb,gv,'translateX('+((1-gv)*40).toFixed(1)+'px)');
-   var sent=t>7500,pf=t>6550&&!sent;
-   A.cfill.style.display=pf?'':'none';A.cph.style.display=pf?'none':'';A.comp.classList.toggle('adf-filled',pf);
-   var mv=sent?ease((t-7500)/380):0;set(A.msg,mv,'translateY('+((1-mv)*40).toFixed(1)+'px)');
-   set(A.typing,t>8100?ease((t-8100)/250):0);
+   /* brief sent state in the panel, then it closes */
+   var ok=t>=6250;A.hint.classList.toggle('adf-sent',ok);var ht=ok?'Sent to Assistant.':'Return sends. Esc cancels.';if(A.hint.textContent!==ht)A.hint.textContent=ht;
+   /* Grok Bot: the message arrives already sent (text + screenshot path); composer stays empty */
+   var gv=win(t,6800,7200,9050,9450);set(A.gb,gv,'translateX('+((1-gv)*40).toFixed(1)+'px)');
+   set(A.msg,gv);
+   set(A.typing,t>7900?ease((t-7900)/250):0);
    [].forEach.call(A.typing.children,function(d,k){d.style.transform='translateY('+(Math.sin(t*.012-k*.9)*-2.5).toFixed(2)+'px)'});
   }
   if(still){render(+root.getAttribute('data-t')||POSTER);return}
